@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/auth/:path*", "destination": "/api/index.js" },
+    { "source": "/sales", "destination": "/api/index.js" },
+    { "source": "/sales/:path*", "destination": "/api/index.js" },
+    { "source": "/expenses", "destination": "/api/index.js" },
+    { "source": "/expenses/:path*", "destination": "/api/index.js" },
+    { "source": "/shifts/:path*", "destination": "/api/index.js" },
+    { "source": "/reports/:path*", "destination": "/api/index.js" },
+    { "source": "/branches", "destination": "/api/index.js" },
+    { "source": "/branches/:path*", "destination": "/api/index.js" },
+    { "source": "/products", "destination": "/api/index.js" },
+    { "source": "/products/:path*", "destination": "/api/index.js" },
+    { "source": "/platforms", "destination": "/api/index.js" },
+    { "source": "/platforms/:path*", "destination": "/api/index.js" },
+    { "source": "/users", "destination": "/api/index.js" },
+    { "source": "/users/:path*", "destination": "/api/index.js" },
+    { "source": "/capital", "destination": "/api/index.js" }
+  ]
+}
