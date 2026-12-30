@@ -498,6 +498,21 @@ a:focus-visible {
 .cart-row-sub { font-family: var(--font-mono); font-size: 12px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
 .cart-qty-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .cart-qty-num { width: 24px; text-align: center; font-family: var(--font-mono); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cart-qty-input {
+  width: 56px;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--t-state);
+}
+.cart-qty-input:focus { border-color: var(--primary); outline: none; }
 
 .pay-panel {
   padding: 12px 16px;

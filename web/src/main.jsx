@@ -254,6 +254,7 @@ function Kasir({ me, send, sync, syncBadge, online, msg, setMsg, onOwner, onLogo
   const [branchId, setBranch] = useState('');
   const [shift, setShift] = useState(() => read('shift:' + me.id));
   const [cart, setCart] = useState({});
+  const [qtyDraft, setQtyDraft] = useState({});
   const [metode, setMetode] = useState('cash');
   const [platformId, setPlatformId] = useState('');
   const [showPlatforms, setShowPlatforms] = useState(false);
@@ -327,12 +328,50 @@ function Kasir({ me, send, sync, syncBadge, online, msg, setMsg, onOwner, onLogo
   const totalQty = items.reduce((a, i) => a + i.qty, 0);
   const total = items.reduce((a, i) => a + i.qty * i.harga, 0);
 
-  const add = (p, n) => setCart(c => {
-    const qty = (c[p._id]?.qty || 0) + n;
-    const x = { ...c, [p._id]: { productId: p._id, harga: p.harga, nama: p.nama, qty } };
-    if (qty < 1) delete x[p._id];
-    return x;
-  });
+  const add = (p, n) => {
+    setQtyDraft(d => {
+      if (!(p._id in d)) return d;
+      const x = { ...d };
+      delete x[p._id];
+      return x;
+    });
+    setCart(c => {
+      const qty = Math.min(10000, (c[p._id]?.qty || 0) + n);
+      const x = { ...c, [p._id]: { productId: p._id, harga: p.harga, nama: p.nama, qty } };
+      if (qty < 1) delete x[p._id];
+      return x;
+    });
+  };
+
+  const setQtyInput = (item, raw) => {
+    const clean = raw.replace(/\D/g, '');
+    setQtyDraft(d => ({ ...d, [item.productId]: clean }));
+    if (clean === '') return;
+    const n = parseInt(clean, 10);
+    if (n >= 1) {
+      const qty = Math.min(10000, n);
+      setCart(c => c[item.productId] ? { ...c, [item.productId]: { ...c[item.productId], qty } } : c);
+      if (n > 10000) setQtyDraft(d => ({ ...d, [item.productId]: '10000' }));
+    }
+  };
+
+  const commitQtyInput = productId => {
+    const raw = qtyDraft[productId];
+    setQtyDraft(d => {
+      if (!(productId in d)) return d;
+      const x = { ...d };
+      delete x[productId];
+      return x;
+    });
+    if (raw !== undefined && raw !== '' && parseInt(raw, 10) === 0) {
+      setCart(c => {
+        if (!c[productId]) return c;
+        const x = { ...c };
+        delete x[productId];
+        return x;
+      });
+    }
+  };
 
   const pay = async () => {
     if (!items.length || !shift) return;
@@ -340,6 +379,7 @@ function Kasir({ me, send, sync, syncBadge, online, msg, setMsg, onOwner, onLogo
     const m = metode;
     const pf = m === 'grab' ? selectedPlatform : null;
     setCart({});
+    setQtyDraft({});
     setShowPlatforms(false);
     await send('/sales', { ...cab, clientId: newId(), shiftId: shift.id, metode: m, ...(pf ? { platformId: pf._id } : {}), items: data });
     showToast(`Penjualan ${pf ? pf.nama : METODE_LABELS[m]} tersimpan`);
@@ -713,7 +753,7 @@ function Kasir({ me, send, sync, syncBadge, online, msg, setMsg, onOwner, onLogo
               <div class="cart-head">
                 <span class="t-label-sm muted">Keranjang ({totalQty} item)</span>
                 {items.length > 0 && (
-                  <button type="button" class="btn-ghost t-label-sm" onClick={() => setCart({})}>Kosongkan</button>
+                  <button type="button" class="btn-ghost t-label-sm" onClick={() => { setCart({}); setQtyDraft({}); }}>Kosongkan</button>
                 )}
               </div>
               {!items.length ? (
@@ -729,7 +769,19 @@ function Kasir({ me, send, sync, syncBadge, online, msg, setMsg, onOwner, onLogo
                       <button type="button" class="btn-icon-sq" aria-label={`Kurangi ${i.nama}`} onClick={() => add({ _id: i.productId, nama: i.nama, harga: i.harga }, -1)}>
                         <Icon name="minus" size={16} />
                       </button>
-                      <span class="cart-qty-num">{i.qty}</span>
+                      <input
+                        type="text"
+                        class="cart-qty-input"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={5}
+                        aria-label={`Jumlah ${i.nama}`}
+                        value={qtyDraft[i.productId] ?? String(i.qty)}
+                        onFocus={e => e.currentTarget.select()}
+                        onInput={e => setQtyInput(i, e.currentTarget.value)}
+                        onBlur={() => commitQtyInput(i.productId)}
+                        onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                      />
                       <button type="button" class="btn-icon-sq" aria-label={`Tambah ${i.nama}`} onClick={() => add({ _id: i.productId, nama: i.nama, harga: i.harga }, 1)}>
                         <Icon name="plus" size={16} />
                       </button>
